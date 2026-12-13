@@ -33,9 +33,9 @@ def verify(root, statistics, out):
           ["2026-06-23T20:38:22Z","2026-09-21T20:38:22Z"])
     # The first three figures are the manuscript artwork.
     for name, digest in {
-        "documentation-sync.pdf": "e48f7dd8c9182b16d56bae2b1bfdb16fb4174b767c60c412a15a4890212c3f29",
-        "gh-aw-architecture.pdf": "571fdca4d0dca89953503290358aea44aca740a2e7a8e83271788ff7f37fd6c7",
-        "study-flow.pdf": "1c7b66dff8ab7e4bcc3959a9cce01832ba5c07b072e008228891b902616e0ebd",
+        "Fig1.pdf": "e48f7dd8c9182b16d56bae2b1bfdb16fb4174b767c60c412a15a4890212c3f29",
+        "Fig2.pdf": "571fdca4d0dca89953503290358aea44aca740a2e7a8e83271788ff7f37fd6c7",
+        "Fig3.pdf": "1c7b66dff8ab7e4bcc3959a9cce01832ba5c07b072e008228891b902616e0ebd",
     }.items():
         check(f"Diagram SHA-256: {name}", hashlib.sha256((root/"figures"/name).read_bytes()).hexdigest(), digest)
     table1=[]
