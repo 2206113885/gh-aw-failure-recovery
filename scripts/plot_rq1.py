@@ -112,7 +112,7 @@ def concentration(fig, groups):
     ax = axes_in_points(fig, 37.5, 2.5, WIDTH - 49.5, 47)
     ax.set_axis_off()
     ax.set(xlim=(0, 1), ylim=(0, 1))
-    ax.text(0, .98, "(c) Failure concentration", fontsize=9.6, va="top")
+    ax.text(0, .98, "(c) Shares by streak type", fontsize=9.6, va="top")
     counts = np.array([[len(g) for g in groups], [g[:, 0].sum() for g in groups]])
     shares = counts / counts.sum(axis=1, keepdims=True)
     start, span = .41, .59
