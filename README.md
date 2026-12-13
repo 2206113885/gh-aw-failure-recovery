@@ -17,7 +17,7 @@ The statistical analysis runs offline. Expect 212 checks in `results/checks.json
 
 `results/figures/` contains the original vector diagrams (1–3), the plots computed from streaks, failure pairs and endings (4–7), and the case traces (8). See `results/figure-data.json` for the file map and counts. `results/RQ2_recurrence.csv` records the Figure 6 counts by stratum, counting each sampled pair once.
 
-The Figure 8 renderer compiles the [TikZ source](figures/RQ3_error_propagation.tex) after checking the four panels against the frozen run IDs, attempts, labels, and job and workflow conclusions. In panel order, the cases are [S031](evidence/cases.md#s031), [S010](evidence/cases.md#s010), [S044](evidence/cases.md#s044), and [S016](evidence/cases.md#s016). To build just the artwork offline after caching the TeX dependencies, run `tectonic --only-cached --outdir results/figures figures/RQ3_error_propagation.tex` from the project root with `results/figures/` already present.
+The Figure 8 renderer compiles the [TikZ source](figures/Fig8.tex) after checking the four panels against the frozen run IDs, attempts, labels, and job and workflow conclusions. In panel order, the cases are [S031](evidence/cases.md#s031), [S010](evidence/cases.md#s010), [S044](evidence/cases.md#s044), and [S016](evidence/cases.md#s016). To build just the artwork offline after caching the TeX dependencies, run `tectonic --only-cached --outdir results/figures figures/Fig8.tex` from the project root with `results/figures/` already present.
 
 ## Methods and evidence
 

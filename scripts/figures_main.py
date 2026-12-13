@@ -19,7 +19,7 @@ import plot_rq3
 
 DIAGRAMS = ("documentation-sync", "gh-aw-architecture", "study-flow")
 PLOTS = ("RQ1_persistence", "RQ2_cause_stage_profiles", "RQ2_relations_credentials",
-         "RQ3_cross_rq_states", "RQ3_error_propagation")
+         "RQ3_cross_rq_states", "Fig8")
 
 
 def find_font():

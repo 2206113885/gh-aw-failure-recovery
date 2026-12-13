@@ -49,14 +49,15 @@ def validate(root, source):
 
 
 def render(root, work):
-    source = root/"figures/RQ3_error_propagation.tex"
+    source = root/"figures/Fig8.tex"
     validate(root, source)
     compiler = shutil.which("tectonic")
     if not compiler:
         raise SystemExit("Place Tectonic on PATH to compile Figure 8, or use --statistics-only.")
-    tex = work/source.name
+    # Tectonic includes the job name in the PDF ID. Preserve it only in the temporary build.
+    tex = work/"RQ3_error_propagation.tex"
     shutil.copyfile(source, tex)
     # Use the manuscript build timestamp for reproducible PDF metadata.
     subprocess.run([compiler, tex.name], cwd=work, check=True,
                    env=dict(os.environ, SOURCE_DATE_EPOCH="1797033600"))
-    return tex.with_suffix(".pdf")
+    return tex.with_suffix(".pdf").rename(work/source.with_suffix(".pdf").name)
