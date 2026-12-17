@@ -1,42 +1,70 @@
 # Does Success Mean Recovery?
 
-Replication package for the study of consecutive failures in GitHub Agentic Workflows. It reproduces Tables 1–4 and Figures 1–8 from [GH-AWTrace](https://huggingface.co/datasets/jaykay9999/GHAWTrace/tree/f50c109e3ebd832169f1035079943afe23c30dd7) and the study annotations.
+*An Empirical Study of Consecutive Failures in GitHub Agentic Workflows*
 
-## Run locally
+This replication package includes a 90-day extract of [GH-AWTrace](https://huggingface.co/datasets/jaykay9999/GHAWTrace/tree/f50c109e3ebd832169f1035079943afe23c30dd7) and manual annotations for 100 failure streaks. The analysis covers 731,369 runs across 6,414 workflows in 1,797 repositories.
 
-Use Python 3.14. For Figures 4–7, put Inkscape on PATH and install Latin Modern Roman 10 Regular. If font discovery fails, set `LMROMAN_FONT` to the full path of `lmroman10-regular.otf`. For Figure 8, put [Tectonic](https://tectonic-typesetting.github.io/) on PATH (tested with 0.17.0). Tectonic may download TeX packages and Latin Modern fonts on first use.
+## Quick start
+
+Run from the repository root with Python 3.14. The analysis runs offline after setup.
 
 ```sh
 python3.14 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r requirements.txt
-python reproduce.py --output results
+python reproduce.py --statistics-only
 ```
 
-The statistical analysis runs offline. Expect 212 checks in `results/checks.json`. Use `--statistics-only` to skip rendering and its system dependencies.
+A successful run passes **212 checks**. `results/checks.json` lists the expected and observed values. `results/statistics.json` contains the main results and sensitivity analyses.
 
-`results/figures/` contains the original vector diagrams (1–3), the plots computed from streaks, failure pairs and endings (4–7), and the case traces (8). See `results/figure-data.json` for the file map and counts. `results/RQ2_recurrence.csv` records the Figure 6 counts by stratum, counting each sampled pair once.
+## Results by research question
 
-The Figure 8 renderer compiles the [TikZ source](figures/Fig8.tex) after checking the four panels against the frozen run IDs, attempts, labels, and job and workflow conclusions. In panel order, the cases are [S031](evidence/cases.md#s031), [S010](evidence/cases.md#s010), [S044](evidence/cases.md#s044), and [S016](evidence/cases.md#s016). To build just the artwork offline after caching the TeX dependencies, run `tectonic --only-cached --outdir results/figures figures/Fig8.tex` from the project root with `results/figures/` already present.
+| Paper | Analysis | Output in `results/` |
+| --- | --- | --- |
+| Table 1 | [RQ1](docs/analysis-protocol.md) · Cohort selection | `table1-cohort.csv` |
+| Figure 4 | Length and observed span of 13,085 streaks | `RQ1_segments.csv` |
+| Table 2 | [RQ2](docs/rq2-codebook.md) · Stratified sampling | `table2-sampling.csv` |
+| Table 3 | Additional failure categories | `table3-extensions.csv` |
+| Figure 5 | Causes and blocking stages for 200 failed runs | `RQ2_category_distribution.csv`<br>`RQ2_stage_distribution.csv` |
+| Figure 6 | Recurrence across 100 failure pairs | `RQ2_recurrence.csv` |
+| Table 4 | [RQ3](docs/rq3-codebook.md) · Ending modes for 28 streaks | `table4-ending-modes.csv` |
+| Figure 7 | State of the original operation in the next successful run | `statistics.json` → `rq3.by_relation`, `rq3.by_agent` |
 
-## Methods and evidence
+A failed run may have multiple causes in Figure 5. Figure 6 counts each pair once. In Table 4, six of the 28 cases have multiple ending modes.
 
-- [Analysis protocol](docs/analysis-protocol.md) covers the cohort, failure streaks and sensitivity analyses.
-- [RQ2](docs/rq2-codebook.md) covers sampling, failure pairs and agreement. [RQ3](docs/rq3-codebook.md) covers streak endings. Join the CSVs by `sample_id`. English labels preserve distinct pre-adjudication codes.
-- [Case index](evidence/cases.md) links the logs. [Source hashes](data/provenance.json) identify original inputs before translation. See [rights and privacy](docs/rights.md).
+## Generate the figures
 
-## Optional source checks
+With Inkscape and [Tectonic](https://tectonic-typesetting.github.io/) on `PATH`, run `python reproduce.py`. The eight PDFs go to `results/figures/`. `results/figure-data.json` lists filenames, counts, and case IDs.
 
-Rebuild the cohort and Table 1 release counts from a directory containing `tables/`, or download the [pinned metadata](data/release-files.json) (about 1.53 GB). Both routes use the packaged earlier attempts.
+- **Figures 1–3** use the [original PDFs](figures/).
+- **Figures 4–7** are plotted from the results using Latin Modern Roman 10 Regular. If needed, set `LMROMAN_FONT` to the full path of `lmroman10-regular.otf`.
+- **Figure 8** is compiled from [TikZ](figures/Fig8.tex). Tectonic (tested with 0.17.0) may download packages on first use.
+
+## Case evidence
+
+Join the [sampled streaks](data/rq2_streaks.csv), [failed runs](data/rq2_runs.csv), and [subsequent successes](data/rq3_endings.csv) on `sample_id`. For each of the 28 endings, `role=late` identifies the last failure before success. Use the [independent annotations](data/rq2_agreement_inputs.csv) to reproduce Cohen’s κ.
+
+The [case index](evidence/cases.md) links 13 cases to their logs. Figure 8 shows [S031](evidence/cases.md#s031), [S010](evidence/cases.md#s010), [S044](evidence/cases.md#s044), and [S016](evidence/cases.md#s016) in panel order.
+
+<details>
+<summary><strong>Optional checks against GH-AWTrace</strong></summary>
+
+Use either command to rebuild the cohort. Both verify the [metadata hashes](data/release-files.json) and use the packaged [earlier attempts](data/earlier_attempts.parquet). The DuckDB join can use more than 13 GiB of temporary disk space.
 
 ```sh
-python reproduce.py --raw /path/to/ghawtrace --output rebuilt-results
-# Alternatively, download and rebuild
-python reproduce.py --fetch source-metadata --output rebuilt-results
+# Local directory containing tables/
+python reproduce.py --statistics-only --raw /path/to/ghawtrace --output rebuilt-results
+
+# Download the pinned metadata (1.53 GB) and rebuild
+python reproduce.py --statistics-only --fetch source-metadata --output rebuilt-results
 ```
 
-With the original `logs/` directory, verify the 40 ZIP archives and log references for the 13 cited cases.
+To verify 40 ZIP archives and the cited line ranges, place the 13 [TAR files](evidence/cases.md) (222 MB total) in `/path/to/ghawtrace/logs/`.
 
 ```sh
 python reproduce.py --statistics-only --evidence-raw /path/to/ghawtrace --output evidence-check
 ```
+
+</details>
+
+[Source hashes](data/provenance.json) · [Rights and privacy](docs/rights.md)
