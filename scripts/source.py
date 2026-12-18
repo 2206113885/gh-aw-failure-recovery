@@ -1,5 +1,3 @@
-"""Read and rebuild the fixed metadata projection used for RQ1–RQ3."""
-
 import hashlib
 import json
 from pathlib import Path
@@ -30,7 +28,7 @@ def sha256(path):
 def raw_files():
     receipt = json.loads(MANIFEST.read_text())
     if receipt["revision"] != REVISION:
-        raise ValueError("The source receipt is for a different dataset revision")
+        raise ValueError("Dataset revision mismatch")
     return receipt["files"]
 
 
@@ -39,13 +37,12 @@ def verified(path, row):
 
 
 def fetch(root):
-    """Fetch the four necessary metadata tables by pinned file hash."""
     for row in raw_files():
         path = root / row["path"]
         if verified(path, row):
             continue
         if path.exists():
-            raise ValueError(f"Existing source file differs from fixed release: {path}")
+            raise ValueError(f"Local file differs from GH-AWTrace: {path}")
         path.parent.mkdir(parents=True, exist_ok=True)
         temporary = path.with_name(path.name + ".partial")
         url = f"{SOURCE}/resolve/{REVISION}/{row['path']}"
@@ -59,7 +56,6 @@ def fetch(root):
 
 
 def rebuild(raw, output):
-    """Join the fixed release and retain only the fields used by analysis."""
     entries = raw_files()
     for row in entries:
         if not verified(raw / row["path"], row):
@@ -76,9 +72,7 @@ def rebuild(raw, output):
         for name, source, key in [("repositories", repositories, "repo_id"), ("workflows", workflows, "(repo_id,path)"), ("runs", runs, "(repo_id,run_id)")]:
             distinct = con.execute(f"SELECT count(DISTINCT {key}) FROM read_parquet(?)", [source]).fetchone()[0]
             if distinct != counts[name]:
-                raise ValueError(f"Duplicate study identity in the fixed {name} table")
-        # This is the original screening join and UTC interval. A positive
-        # index record for the snapshot attempt establishes nonempty logs.
+                raise ValueError(f"Duplicate key in {name}")
         con.execute("""CREATE TEMP TABLE cohort AS
             WITH usable AS (
                 SELECT DISTINCT repo_id,run_id,attempt
