@@ -1,5 +1,3 @@
-"""Figures 5 and 6. Run profiles and recurrence across sampled pairs."""
-
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 from matplotlib import colors
@@ -26,19 +24,18 @@ STAGES = {
     "custom_job": "Custom job",
 }
 
-WIDTH = 130.7 * 72 / 25.4  # All geometry and font sizes are in PDF points.
+WIDTH = 130.7 * 72 / 25.4
 INK, BLUE, GRID = "#111827", "#4477AA", "#d6dde1"
 STAGE_COLORS = ("#F4D8B1", "#D9822B", BLUE, "#BFC6CD")
 PAIR_COLORS = (BLUE, "#94B8D7", "#E1E5EA")
 BODY, SMALL, TITLE = 9.05, 8.8, 10.7
-STACK_TEXT = 8.7  # Shared by legends, scale ticks, row labels and percentages.
+STACK_TEXT = 8.7
 BAR_HEIGHT, PITCH, POOL_GAP = 11.8, 15., 4.5
 STAGE_KEYS = ("Pre-activation", "Activation", "Agent Job")
 OTHER = ("Detection", "Safe Outputs", "Conclusion", "Custom job")
 SHORT_LABELS = {"Workflow policy gate blocking": "Policy gate blocking",
          "Workflow inference budget exhaustion": "Inference budget exhaustion",
          "Runtime artifact contract violation": "Artifact contract violation"}
-
 
 
 def profiles(rq2):
@@ -62,7 +59,6 @@ def lum(color):
 
 
 def foreground(fill):
-    # The SVG/PDF pipeline encodes the fill as 8-bit sRGB before rendering.
     background = lum(colors.to_hex(fill))
     dark = lum(INK)
     dark_ratio = (max(background, dark) + .05) / (min(background, dark) + .05)
@@ -96,8 +92,6 @@ def key(ax,x,y,title,fill):
 
 
 def color_key(ax,left,right,y):
-    # Split at the native Matplotlib lookup-table boundaries. Each color here is
-    # exactly the one selected by heat() at that threshold in a drawn cell.
     edges = [0] + [100*(i/BLUES.N-.06)/.79 for i in range(1,BLUES.N)
                    if .06 < i/BLUES.N < .85] + [100]
     for lo,hi in zip(edges, edges[1:]):
@@ -200,7 +194,6 @@ def recurrence(ax,groups):
     key(ax,3,20.5,"Recurring: other pairs",PAIR_COLORS[1])
     key(ax,138,20.5,"Other relations",PAIR_COLORS[2])
     stacked(ax,groups,PAIR_COLORS,41,297,show_recurring=True)
-
 
 
 def draw(draw_panel, groups, height):
