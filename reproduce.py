@@ -1,5 +1,3 @@
-"""Run the reproducibility package with a compact, offline default."""
-
 import argparse
 import json
 from pathlib import Path
@@ -15,11 +13,11 @@ import source
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=Path("results"), help="generated result directory")
-    parser.add_argument("--raw", type=Path, help="fixed release directory containing tables/; rebuild the window")
-    parser.add_argument("--fetch", type=Path, metavar="DIRECTORY", help="download the needed fixed tables and rebuild")
-    parser.add_argument("--evidence-raw", type=Path, metavar="DIRECTORY", help="optional local directory containing logs/ for cited evidence verification")
+    parser = argparse.ArgumentParser(description="Reproduce the GH-AW failure analysis.")
+    parser.add_argument("--output", type=Path, default=Path("results"), help="output directory (default: results)")
+    parser.add_argument("--raw", type=Path, help="rebuild from a GH-AWTrace directory containing tables/")
+    parser.add_argument("--fetch", type=Path, metavar="DIRECTORY", help="download GH-AWTrace metadata and rebuild the cohort")
+    parser.add_argument("--evidence-raw", type=Path, metavar="DIRECTORY", help="verify cited logs under DIRECTORY/logs/")
     parser.add_argument("--statistics-only", action="store_true", help="skip figure generation")
     args = parser.parse_args()
     if args.raw is not None and args.fetch is not None:
@@ -50,7 +48,7 @@ def main():
     if not args.statistics_only:
         from figures_main import render
         render(ROOT,output,results)
-    print(f"Passed {checks} frozen manuscript checks. Results in {output}")
+    print(f"{checks} checks passed. Results in {output}")
 
 
 if __name__=="__main__":
