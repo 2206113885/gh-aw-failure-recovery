@@ -1,5 +1,3 @@
-"""Figure 4. Streak length, observed span and failure concentration."""
-
 import csv
 
 import matplotlib as mpl
@@ -13,7 +11,7 @@ BLUE, ORANGE = "#0072B2", "#D55E00"
 GROUPS = ("Complete", "Window-truncated")
 COLORS = (BLUE, ORANGE)
 STYLES = ("-", (0, (3.8, 2.1)))
-WIDTH = 130.7 * 72 / 25.4  # all layout distances below are PDF points
+WIDTH = 130.7 * 72 / 25.4
 
 
 def read_streaks(path):
@@ -32,14 +30,11 @@ def read_streaks(path):
 
 
 def exceedance(values, limit):
-    """P(X >= x) on its support. Each plateau is open-left and closed-right."""
     support, counts = np.unique(values, return_counts=True)
     assert support[-1] < limit
     x = np.append(support, limit)
     y = np.append(np.cumsum(counts[::-1])[::-1], 0) * (100.0 / len(values))
 
-    # Independently check the value at every jump, inside every plateau, at the
-    # median (which need not be observed), and at the right plotting limit.
     probes = np.concatenate((x, (x[:-1] + x[1:]) / 2, [np.median(values)]))
     step_values = y[np.searchsorted(x, probes, side="left")]
     direct_counts = len(values) - np.searchsorted(np.sort(values), probes, side="left")
@@ -67,7 +62,6 @@ def plot_pair(fig, groups, bottom):
             return np.log10(raw) if metric == 0 else np.log1p(np.asarray(raw) / 3600.0) / np.log(10.0)
 
         lo, hi = position(ticks[0]), position(limit)
-        # A narrow margin separates the jump at 2 runs / 0 hours from the y spine.
         ax.set(xlim=(lo - .012 * (hi - lo), hi), ylim=(-1, 102))
         ax.set_xticks(position(ticks), tick_labels)
         ax.set_yticks([0, 25, 50, 75, 100])
@@ -108,7 +102,6 @@ def plot_pair(fig, groups, bottom):
 
 
 def concentration(fig, groups):
-    # Bar endpoints are computed from counts; only printed percentages are rounded.
     ax = axes_in_points(fig, 37.5, 2.5, WIDTH - 49.5, 47)
     ax.set_axis_off()
     ax.set(xlim=(0, 1), ylim=(0, 1))
@@ -127,7 +120,6 @@ def concentration(fig, groups):
             ax.text(offset+width/2, center, f"{share*100:.2f}%", ha="center", va="center",
                     fontsize=8.2, color=INK)
             offset += width
-
 
 
 def draw(groups):
