@@ -1,6 +1,3 @@
-% Figure 8   |   Local errors in successful GH-AW runs
-% Build with Tectonic or XeLaTeX. Coordinates and nominal sizes in PDF points.
-% Evidence index: ../evidence/cases.md.
 \documentclass[border=0pt]{standalone}
 \usepackage{lmodern}
 \usepackage{fontspec}
@@ -13,7 +10,6 @@
 \definecolor{Orange}{HTML}{D9822B}
 \definecolor{Teal}{HTML}{86C7B6}
 \definecolor{Mist}{HTML}{E1E5EA}
-% Semantic inks are dark tints of the paper palette for small printed text.
 \colorlet{Wire}{Ink!66!Mist}
 \colorlet{Edge}{Blue!65!Wire}
 \colorlet{Info}{Ink!82!Blue}
@@ -40,8 +36,6 @@
  container/.style={fill=white,inner xsep=2.8bp,text=Info},
  state/.style={text=Ink!79!Teal},
 }
-% Center the entire circled heading using the measured maximum line width.
-% Each x origin is the midpoint of the actual guides, in PDF points.
 \newlength{\RowA}
 \newlength{\RowB}
 \newcommand{\LastColumn}{344.744}
@@ -63,8 +57,6 @@
  \node (job#1) at (253,#1) {#2: success};
  \node[state] (wf#1) at (\LastColumn,#1) {Success};
  \draw[record] ([xshift=5bp]job#1.east) -- ([xshift=-5bp]wf#1.west);}
-% In (a) and (b) the same two x positions mark child and wrapper exit codes.
-% The body is deliberately taller in (a) to accommodate the prior output.
 \newcommand{\Harness}[5]{%
  \draw[boundary] (94,#1-29) rectangle (185,#1+#5);
  \node[container] at (139.5,#1-29) {#2};
@@ -83,15 +75,12 @@
 \Axis{\LastColumn}{4}{Workflow}{conclusion}
 \draw[header] (0,24) -- (370.488,24);
 \foreach \y in {111,229,327} \draw[divide] (0,\y) -- (370.488,\y);
-% Short, discontinuous vertical guides are alignment aids, not job borders.
 \Guides{49}{102}
 \Guides{144}{216}
 \Guides{260}{314}
 \Guides{352}{430}
 
 \begin{scope}[shift={(0,-1)}]
-% (a) S031, 30577251349/1. Data predates the failing process exit.
-% 4_agent.txt L1231-1246, 1253-1261, 1289-1290.
 \Case{36.3}{a}{Devin remediate}{S031}
 \node[context] at (139,36.3) {Classic PAT precheck: not exercised};
 \node at (45,59.4) {Model stream error};
@@ -109,10 +98,6 @@
 
 \end{scope}
 \begin{scope}[shift={(0,-3.5)}]
-% (b) S010, 30246420757/1. The main and auxiliary invocations are distinct.
-% 5_agent.txt L1742-1749, 1772-1773. 4_detection.txt L477-516, 539-541, 629-662.
-% Lock L1545-1548, 1644-1652. Both steps set continue-on-error. The observed
-% failure is in the execution step. The parser's warning is an application output.
 \Case{130.35}{b}{Agentic Wiki Writer}{S010}
 \node[anchor=west,align=left,font=\Small,text=Muted,fill=Mist!57,
       inner xsep=3.4bp,inner ysep=1.9bp] at (139,130.35)
@@ -139,8 +124,6 @@
 
 \end{scope}
 \begin{scope}[shift={(0,2)}]
-% (c) S044, 30253409242/1. This whole branch runs inside the Conclusion Job.
-% 1_safe_outputs.txt L305-307. 0_conclusion.txt L294, 319, 324-331.
 \Case{243}{c}{Documentation Sync}{S044}
 \node[context,inner ysep=1.35bp] at (139,237.2) {PR creation: not exercised};
 \node[context,fill=Orange!10,text=Blocked,inner ysep=1.35bp] at (139,248.5) {\makebox[98.46365bp][l]{Issue creation: persists}};
@@ -158,14 +141,10 @@
 \end{scope}
 
 \begin{scope}[shift={(0,10)}]
-% (d) S016, 34151287423/2. 4_agent.txt L4889-4918, 4940-4945, 6970-6973.
-% 1_safe_outputs.txt L1285-1297. Both selected job conclusions come from
-% the historical job records. The report signal is independent of the exits.
 \Case{330}{d}{Repo Assist}{S016}
 \node[context,fill=Teal!22,text=Recovered] at (139,330) {Model request: observed recovery};
 \node at (45.5,345.4) {GitHub MCP reads};
 \node at (45.5,355.4) {\TT{HTTP 401}};
-% The stop is anchored to the agent report. No signal-to-exit edge.
 \draw[error] (45.5,361) -- (45.5,368.6);
 \draw[error,line width=1.5bp] (41.85,368.6) -- (49.15,368.6);
 \node at (45.5,375.1) {Agent calls};
@@ -195,7 +174,6 @@
 \end{scope}
 
 \begin{scope}[shift={(0,13)}]
-% Key. The end bar is a propagation boundary, not a recovery marker.
 \draw[divide] (0,437) -- (370.488,437);
 \draw[error] (6,445.5) -- (25,445.5);
 \Cut{25}{445.5}
