@@ -1,5 +1,3 @@
-"""Figure 7. Two partitions of the same set of streak endings."""
-
 from matplotlib import font_manager, pyplot as plt
 from matplotlib.patches import Rectangle
 from matplotlib.textpath import TextToPath
@@ -19,7 +17,6 @@ LIMIT = 20
 
 
 def x(count):
-    """Common linear count axis for both panels. No row-wise normalization."""
     return LEFT + (RIGHT - LEFT) * count / LIMIT
 
 
@@ -69,7 +66,6 @@ def panel(ax, title, heading_y, rows, centers):
                 line(ax, left, y - BAR_HEIGHT / 2, left, y + BAR_HEIGHT / 2, "white", .48, 3)
             text(ax, (left + right) / 2, y, str(count), "center", color="white" if i == 0 else INK)
             start += count
-
 
 
 def draw(rq3, font):
