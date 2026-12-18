@@ -1,5 +1,3 @@
-"""Collect the manuscript diagrams and draw Figures 4–8 from the analysis."""
-
 import json
 import os
 from pathlib import Path
