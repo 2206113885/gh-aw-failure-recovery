@@ -1,5 +1,3 @@
-"""Compare computed study results with the frozen manuscript and verify evidence IDs."""
-
 from collections import defaultdict
 import csv
 import hashlib
@@ -31,7 +29,6 @@ def verify(root, statistics, out):
     check("Fixed GH-AWTrace revision",screen["release_revision"],REVISION)
     check("Frozen UTC window",[screen["window_start_utc"],screen["window_end_utc"]],
           ["2026-06-23T20:38:22Z","2026-09-21T20:38:22Z"])
-    # The first three figures are the manuscript artwork.
     for name, digest in {
         "Fig1.pdf": "e48f7dd8c9182b16d56bae2b1bfdb16fb4174b767c60c412a15a4890212c3f29",
         "Fig2.pdf": "571fdca4d0dca89953503290358aea44aca740a2e7a8e83271788ff7f37fd6c7",
@@ -87,7 +84,6 @@ def verify(root, statistics, out):
     percentage("RQ1 window-truncated streak share",truncated["segments"],rq1["cwf_segments"],37.82)
     percentage("RQ1 window-truncated share of streak failures",truncated["failed_runs"],rq1["cwf_failed_runs"],78.67)
     fields("RQ1 equal-workflow sensitivity",rq1["one_per_workflow"],dict(segments=5355,median_length=12,median_span_seconds=1811999))
-    # Hash compares every input point for Figure 4 against the original CSV.
     expected=json.loads((root/"data/provenance.json").read_text())["original_sha256"]["rq1_segments"]
     check("Figure 4 full series SHA-256",hashlib.sha256((out/"RQ1_segments.csv").read_bytes()).hexdigest(),expected)
 
@@ -150,7 +146,7 @@ def verify(root, statistics, out):
     (out/"checks.json").write_text(json.dumps(checks,indent=2,ensure_ascii=False)+"\n")
     failing=[row for row in checks if not row["match"]]
     if failing:
-        raise ValueError(f"Frozen result checks failed: {failing}")
+        raise ValueError(f"Failed checks: {failing}")
     return len(checks)
 
 
@@ -160,7 +156,7 @@ def verify_case_index(root, raw=None):
     cases={case:body for case,body in zip(sections[1::2],sections[2::2])}
     anchors=re.findall(r"\[(S\d{3})\]\(#(s\d{3})\)",sections[0])
     if len(cases)!=13 or {case for case,_ in anchors}!=set(cases) or any(case.lower()!=anchor for case,anchor in anchors):
-        raise ValueError("Case anchors differ from the manuscript evidence IDs")
+        raise ValueError("Case index mismatch")
     archived={(r["repo_id"],r["run_id"],r["attempt"]):r for r in read_csv(root/"evidence/archive_members.csv")}
     sample={r["sample_id"]:r for r in read_csv(root/"data/rq2_streaks.csv")}
     paired=defaultdict(set)
@@ -174,7 +170,7 @@ def verify_case_index(root, raw=None):
         rows=re.findall(r"^\| \x60(\d+)\x60 \| (\d+) \|.*\| \x60([^\x60]+)\x60 \|$",body,flags=re.M)
         actual={(run,attempt) for run,attempt,_ in rows}
         if expected-actual or (case!="S034" and expected!=actual):
-            raise ValueError(f"{case} documentation disagrees with frozen run and attempt identity")
+            raise ValueError(f"{case}: run or attempt mismatch")
         for run,attempt,member in rows:
             entry = archived[repo,run,attempt]
             if member != f"{run}/attempt-{attempt}.zip" or f"/blob/{REVISION}/logs/{repo}.tar" not in body:
@@ -206,7 +202,7 @@ def verify_case_index(root, raw=None):
                     if not 1<=int(first)<=int(last or first)<=len(lines):
                         raise ValueError(f"{case} log location is outside its archived member")
         if total!=40:
-            raise ValueError(f"Expected 40 manuscript case ZIPs, found {total}")
-        print(f"Verified {total} original ZIPs and cited log positions for all 13 manuscript cases.")
+            raise ValueError(f"Expected 40 log archives, found {total}")
+        print(f"Verified {total} log archives and cited lines for 13 cases.")
     else:
-        print("Verified 13 case anchors, run/attempt pairs and archive locations from the packaged records.")
+        print("Verified 13 case records.")
