@@ -1,5 +1,3 @@
-"""Replay the frozen RQ2 sample and aggregate the recorded RQ2/RQ3 judgments."""
-
 from collections import Counter, defaultdict
 import csv
 from datetime import datetime
@@ -82,7 +80,7 @@ def sample_frame(con, samples, annotations):
         ORDER BY g.repo_id,g.workflow_path,g.block
     """)
     groups = grouped(frame,"stratum")
-    frozen = {row["sample_id"]:row for row in samples}
+    samples_by_id = {row["sample_id"]:row for row in samples}
     run = {(r["sample_id"],r["role"]):r for r in annotations}
     rng = random.Random(42)
     selected = {}
@@ -95,7 +93,7 @@ def sample_frame(con, samples, annotations):
             row = rng.choice(by_repo[repo_id])
             case = f"S{len(selected)+1:03d}"
             row["sample_id"] = case
-            saved = frozen[case]
+            saved = samples_by_id[case]
             for key in ("repo_id","workflow_path","block","stratum","boundary","length",
                         "early_position","late_position"):
                 if str(row[key]) != saved[key]:
@@ -116,7 +114,7 @@ def agreement(annotations):
               for coder,rows in grouped(annotations,"coder").items()}
     a,b = groups["A"],groups["B"]
     if set(a)!=set(b) or len(a)!=100:
-        raise ValueError("The two recorded coder inputs must cover the same 100 cases")
+        raise ValueError("Both coders must cover the same 100 cases")
     dimensions = {
         "stage": [(a[i][f"{role}_stage"],b[i][f"{role}_stage"]) for i in a for role in ("early","late")],
         "unordered_cause_set": [(labels(a[i][f"{role}_category"]),labels(b[i][f"{role}_category"]))
@@ -177,8 +175,6 @@ def summarize_rq2(streaks_selected, samples, runs, by_coder, output):
                 for key,row in profile_rows.items() for code,n in sorted(row[dimension].items())])
     table3 = [dict(category=code,runs=categories[code],
                    streaks=sum(any(code in r["categories"] for r in pair) for pair in by_case.values())) for code in NEW]
-    # Each streak contributes once. A W5 recurrence requires W5 in both
-    # selected runs and an independently coded same-cause relation.
     recurrence = {}
     for key, label in (*SHORT.items(), ("pooled", "All")):
         cases = [i for i in coded if key == "pooled" or streaks_selected[i]["stratum"] == key]
@@ -211,7 +207,7 @@ def summarize_rq2(streaks_selected, samples, runs, by_coder, output):
 def summarize_rq3(choices, coded, endings, auxiliary):
     expected = {i for i,r in choices.items() if r["success_run"] is not None}
     if expected != {r["sample_id"] for r in endings}:
-        raise ValueError("The frozen RQ3 endings do not match the sampled subsequent successes")
+        raise ValueError("RQ3 endings differ from the sampled follow-up runs")
     for r in endings:
         i=r["sample_id"]
         c=choices[i]
