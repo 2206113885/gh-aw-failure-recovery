@@ -1,5 +1,3 @@
-"""Original frozen RQ1 descriptive analysis with portable output paths."""
-
 from __future__ import annotations
 
 import csv
@@ -28,8 +26,6 @@ def write_csv(path, rows: list[dict]) -> None:
 
 
 def details(con: duckdb.DuckDBPyConnection) -> None:
-    # ``streaks`` creates seq and segments with exactly the frozen decisive
-    # order/definition. Attach event metadata without rebuilding the sequence.
     con.execute("""CREATE TEMP TABLE segment_detail AS
       WITH seq_event AS (
         SELECT s.*,coalesce(e.event,'<null>') AS event
@@ -165,8 +161,6 @@ def summarize(con, output):
         coalesce(s.single_trigger_segments,0) AS single_trigger_segments
       FROM event_runs r LEFT JOIN event_segments s USING(trigger)
       ORDER BY r.failed_runs DESC, r.trigger""")
-    # A fixed hash selects one observed CWF per workflow, as in Stuck on Red's
-    # one-per-workflow check, without random state or a new screening criterion.
     one_per_workflow = query_dicts(con, """WITH ranked AS (
       SELECT *,row_number() OVER(PARTITION BY repo_id,workflow_path
         ORDER BY hash(repo_id,workflow_path,block,20261128)) AS rn
@@ -226,7 +220,6 @@ def summarize(con, output):
       FROM eligible e JOIN workflow_detail w USING(repo_id,workflow_path)
       WHERE w.successful_runs=0 GROUP BY 1 ORDER BY failed_runs DESC,trigger""")
 
-    # Repeat the new run-weighted quantities on the pre-specified Stars subset.
     con.execute("CREATE OR REPLACE TEMP TABLE stars_100 AS SELECT * FROM eligible WHERE stars>=100")
     high = streaks(con, "stars_100", "created_at", "run_id", "stars100_rq1")
     high_failed = con.execute("""SELECT count(*) FROM stars_100
@@ -270,8 +263,6 @@ def summarize(con, output):
     segments = query_dicts(con, """SELECT repo_id,workflow_path,block,boundary,
       length,span_seconds,resolution_seconds,first_trigger,distinct_triggers
       FROM segment_detail WHERE length>=2 ORDER BY repo_id,workflow_path,block""")
-    # The Stars call replaces ``segments`` and ``seq`` but segment_detail is
-    # materialized, so all exported rows remain from the full cohort.
     write_csv(output / "RQ1_segments.csv", segments)
     write_csv(output / "RQ1_triggers.csv", trigger)
     (output / "RQ1_statistics.json").write_text(
