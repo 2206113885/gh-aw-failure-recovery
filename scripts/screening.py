@@ -1,5 +1,3 @@
-"""Original frozen screening, streak, and Attempt SQL with portable file inputs."""
-
 from pathlib import Path
 import duckdb
 from source import START, END, REVISION
@@ -26,8 +24,6 @@ def metric(con: duckdb.DuckDBPyConnection, table: str) -> dict:
 
 def streaks(con: duckdb.DuckDBPyConnection, source: str, order_col: str,
             tie_col: str, label: str) -> dict:
-    # The decisive sequence ignores inconclusive statuses. A failure block is
-    # bounded when observed success occurs on both sides inside the window.
     con.execute(f"""CREATE OR REPLACE TEMP TABLE seq AS
       SELECT repo_id,workflow_path,run_id,conclusion,{order_col} AS event_time,
              row_number() OVER(PARTITION BY repo_id,workflow_path
@@ -100,9 +96,6 @@ def attempts(con: duckdb.DuckDBPyConnection, history: Path) -> dict:
       count(*) FILTER(WHERE api_status IS NOT NULL AND NOT valid),
       count(*) FILTER(WHERE run_started_at > ?) FROM verified""", [END])
     valid, runs_with_valid, missing, invalid, postboundary_earlier = cur.fetchone()
-    # Complete at the workflow level: no declared earlier attempt is missing;
-    # final attempt has an actual start time, and no attempt starts later than
-    # the frozen boundary. This prevents unequal observation windows.
     con.execute("""CREATE TEMP TABLE complete_multi AS
       SELECT m.repo_id,m.workflow_path,m.run_id
       FROM multi m LEFT JOIN verified v USING(repo_id,run_id)
