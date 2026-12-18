@@ -1,8 +1,8 @@
 # Case evidence
 
-Open the linked TAR and locate the ZIP for the indicated run and attempt. Line numbers start at 1 within each log. See [ZIP hashes](archive_members.csv), [RQ2 lines](../data/rq2_runs.csv), [RQ3 lines](rq3_log_locations.csv) and [job and configuration records](auxiliary_records.json).
+[ZIP hashes](archive_members.csv) · [RQ2 log lines](../data/rq2_runs.csv) · [RQ3 log lines](rq3_log_locations.csv) · [Job and workflow records](auxiliary_records.json)
 
-Across the sample, the archive path is `logs/{repo_id}.tar` and the member is `{run_id}/attempt-{attempt}.zip`. The release runs table supplies `head_sha` by repository and run ID.
+Each `logs/{repo_id}.tar` contains `{run_id}/attempt-{attempt}.zip`. Log lines start at 1. Look up `head_sha` in the GH-AWTrace runs table by repository and run ID.
 
 [S044](#s044) [S045](#s045) [S034](#s034) [S025](#s025) [S005](#s005) [S054](#s054) [S084](#s084) [S014](#s014) [S010](#s010) [S015](#s015) [S024](#s024) [S031](#s031) [S016](#s016)
 
@@ -10,7 +10,7 @@ Across the sample, the archive path is `logs/{repo_id}.tar` and the member is `{
 
 Archive [`logs/1298628622.tar`](https://huggingface.co/datasets/jaykay9999/GHAWTrace/blob/f50c109e3ebd832169f1035079943afe23c30dd7/logs/1298628622.tar)
 
-The last failure records PR creation denial and a failed fallback issue. The next success processes a no-op and leaves PR creation untested. Disabled issues still cause an HTTP 410 warning in the successful Conclusion Job.
+PR creation and the fallback issue both failed. The next run processed a no-op without retrying PR creation. The Conclusion Job succeeded despite an HTTP 410 warning from disabled issues.
 
 | Run ID | Attempt | Role | ZIP member |
 | --- | ---: | --- | --- |
@@ -82,7 +82,7 @@ In the late failure, Copilot exits with code 0, but validation rejects a changes
 
 Archive [`logs/743100982.tar`](https://huggingface.co/datasets/jaykay9999/GHAWTrace/blob/f50c109e3ebd832169f1035079943afe23c30dd7/logs/743100982.tar)
 
-Copilot requests receive HTTP 429 until the harness exhausts its retries. The manuscript compares the early failure with S054.
+Copilot requests return HTTP 429 until retries run out. Compare the early failure with [S054](#s054).
 
 | Run ID | Attempt | Role | ZIP member |
 | --- | ---: | --- | --- |
@@ -122,7 +122,7 @@ The early run has no configured provider credential. The late run reaches provid
 
 Archive [`logs/120334619.tar`](https://huggingface.co/datasets/jaykay9999/GHAWTrace/blob/f50c109e3ebd832169f1035079943afe23c30dd7/logs/120334619.tar)
 
-The last failure records artifact validation failure. The next success filters out a comment that lacks the expected command and skips the main agent.
+Artifact validation fails. The next success filters out a comment that lacks the expected command and skips the main agent.
 
 | Run ID | Attempt | Role | ZIP member |
 | --- | ---: | --- | --- |
@@ -149,7 +149,7 @@ Archive [`logs/148621169.tar`](https://huggingface.co/datasets/jaykay9999/GHAWTr
 - Run `30246420757` / attempt 1, `5_agent.txt` L1459–1460: Main agent starts and initializes.
 - Run `30246420757` / attempt 1, `5_agent.txt` L1743–1749: The main agent process and its harness both exited with code 0.
 
-**Figure 8b — Step-level error handling in a separate Detection instance**
+**Figure 8b · Detection job**
 
 - Run `30246420757` / attempt 1, `4_detection.txt` L476–480: The auxiliary model call returned HTTP 400 because AI credits pricing was unavailable for MiniMax-M3.
 - Run `30246420757` / attempt 1, `4_detection.txt` L509–516: The child process exited with code 1. After exhausting retries, the Detection harness also exited with code 1.
@@ -161,7 +161,7 @@ In the workflow at the run's head commit, the [execution step](https://github.co
 
 Archive [`logs/1222656079.tar`](https://huggingface.co/datasets/jaykay9999/GHAWTrace/blob/f50c109e3ebd832169f1035079943afe23c30dd7/logs/1222656079.tar)
 
-The last failure hits the effective-token limit. The next success keeps the 25,000,000 effective-token limit and uses 21,899,640 effective tokens.
+The last failure reached the effective-token limit. The next run used 21,899,640 of the same 25,000,000 tokens.
 
 | Run ID | Attempt | Role | ZIP member |
 | --- | ---: | --- | --- |
@@ -178,7 +178,7 @@ The last failure hits the effective-token limit. The next success keeps the 25,0
 
 Archive [`logs/19872456.tar`](https://huggingface.co/datasets/jaykay9999/GHAWTrace/blob/f50c109e3ebd832169f1035079943afe23c30dd7/logs/19872456.tar)
 
-The last failure cannot find threat-detect. The next success installs and runs it with inspection input. The original no-input branch remains unexercised.
+The failed run could not find `threat-detect`. The next run installed it and supplied inspection input, leaving the no-input branch untested.
 
 | Run ID | Attempt | Role | ZIP member |
 | --- | ---: | --- | --- |
