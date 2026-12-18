@@ -1,10 +1,10 @@
-# RQ2 codebook · Failure pairs
+# RQ2 · Failure pairs
 
 ## Sampling and coding
 
-Require two or more failures with nonempty final-attempt logs per [CWF streak](analysis-protocol.md). Cross fork status (N/F for non-fork/fork) with workflow history (S/A for any/no in-window success). In each stratum, [sample](../scripts/qualitative.py) 25 repositories without replacement and one random streak per repository using seed 42.
+Each eligible [streak](analysis-protocol.md) has at least two failures with nonempty final-attempt logs. Cross fork status (N = non-fork, F = fork) with in-window history (S = any success, A = only failures). Within each stratum, [sample](../scripts/qualitative.py) 25 repositories without replacement and one random streak per repository (seed 42).
 
-Compare only the earliest and latest logged failures. They are the actual endpoints when `early_position` is 1 and `late_position` equals `length` in the [streak table](../data/rq2_streaks.csv).
+Compare the earliest and latest logged failures. An [endpoint pair](../data/rq2_streaks.csv) has `early_position = 1` and `late_position = length`. Otherwise, code it as a fallback pair.
 
 Two coders independently assessed 100 pairs, including 12 pilot pairs. Compute Cohen’s κ from [independent labels](../data/rq2_agreement_inputs.csv) for stage and exact unordered cause set per run, and relation per pair. Keep `run_policy_gate` and `workflow_admission_policy` distinct for κ. Both map to `workflow_policy_gate` in the final labels.
 
@@ -18,15 +18,13 @@ Trace the failure to the blocking step. Ignore recovered or consequential errors
 | --- | --- |
 | `compile_validation` | Compilation or validation executed during this run |
 | `pre_activation` | Initial eligibility, role or condition check |
-| `activation` | Setup, credential preflight, lockfile freshness or version admission |
-| `agent` | Agent job, including setup, inference, tools, output checks and upload |
+| `activation` | Setup, credential preflight, lockfile freshness or version checks |
+| `agent` | Agent job, including setup, inference, tools, post-inference output checks and upload |
 | `detection` | Threat detection job |
 | `safe_outputs` | Processing or applying safe outputs |
 | `conclusion` | Independent failure in the summary or reporting job |
 | `custom_job` | Other user-defined job |
 | `unknown` | Logs cannot locate the stage |
-
-A version rejection during activation belongs to `activation`. Output checks within the agent job belong to `agent` even after successful inference.
 
 ## Causes
 
@@ -69,11 +67,11 @@ Open coding informed by [Nourry et al.](https://doi.org/10.1145/3688842) added f
 
 ## Relation between failures
 
-Compare the affected object and mechanism. Matching categories, stages or messages alone are insufficient. Uncertain categories can still allow comparison.
+Compare the affected object and mechanism even when the category is uncertain. Matching categories, stages or messages alone are insufficient.
 
 | Relation | Evidence required |
 | --- | --- |
-| `same_cause` | Both failures involve the same object and mechanism. This does not establish one continuous incident. |
+| `same_cause` | Both failures involve the same object and mechanism. A single continuous incident is not required. |
 | `related_changed_manifestation` | Direct evidence links the failures, but the object or manifestation changes. |
 | `different_cause` | Evidence establishes different objects or mechanisms. |
 | `unclear` | Evidence cannot distinguish the alternatives. |
